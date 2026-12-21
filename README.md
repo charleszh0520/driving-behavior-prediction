@@ -44,6 +44,21 @@ Follow `sample.next` within each scene and join the CAM_FRONT keyframe to its ow
 
 The stationary scene-0553 serves as a noise check. The moving example scene-1094 has 40 observations and 39 intervals, including a transition across the ±180° heading boundary. The scene-wide plot is for diagnosis only. Prediction inputs must end at the last observed frame.
 
+## Build prediction windows
+
+Run `uv run --locked python scripts/prepare_windows.py` after front keyframe preparation. It checks the scene manifest, source logs and raw frame identities, serializes train and dev examples to `data/processed/v1.0-mini/`, and writes a class inventory in `report.json`. The holdout receives an eligibility count only. Outputs are regenerated locally.
+
+```python
+from pathlib import Path
+from driving.dataset import DrivingDataset, make_loader
+
+train = DrivingDataset.from_jsonl(Path("data/processed/v1.0-mini/train.jsonl"))
+batch = next(iter(make_loader(train, batch_size=8, shuffle=True, seed=42)))
+print(batch["state"].shape)  # [8, 4, 4]
+```
+
+With the optional CLIP preprocessing transform, the loader also returns five RGB frames per example. The state features remain in physical units. Fit any standardization on the appropriate training examples. See the [window protocol](experiments/windows.md) for label definitions and coverage.
+
 ## Scope and validation
 
 The versioned [project split](configs/mini_split.toml) separates scenes and source logs. Official mini_val serves as a local holdout. This is a custom protocol, separate from the official benchmark. The counts below are pre-window keyframes.
