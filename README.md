@@ -1,0 +1,53 @@
+# Data-Efficient Multimodal Driving Behavior Prediction with Targeted Sample Selection
+
+Can past camera frames improve a prediction made from ego motion alone? Can a limited training budget cover rare maneuvers more effectively? This project will predict two independent three-way behavior labels about two seconds ahead. It is an offline research prototype.
+
+## Local setup
+
+Use Python 3.12, uv, curl and gzip. Run commands at the repository root. The lockfile pins Python dependencies and the upstream CLIP source. The exported requirements file lists runtime packages for pip users.
+
+```bash
+uv sync --locked
+uv run --locked python -m driving.runtime
+uv run --locked python -m pytest -q
+```
+
+The runtime probe checks gradients on an available device. Pass `--device cpu` for an explicit CPU check. A forced unavailable backend raises an error. A successful probe does not establish model accuracy.
+
+## Prepare the data
+
+Review the [source and usage notes](docs/SOURCES.md) first. These commands download the official mini archive, validate it and extract only the metadata, maps and front keyframes.
+
+```bash
+uv run --locked python scripts/fetch_mini.py
+uv run --locked python scripts/prepare_front.py
+uv run --locked python -m driving.splits
+uv run --locked python scripts/check_clip.py --cache ../.cache/models/clip
+```
+
+Allow about 9 GB of temporary space for the archive and resumable parts. Rerun the downloader after interruption to reuse completed ranges. The extractor checks the required files against the metadata, decodes each front frame, checks the camera-to-pose joins and writes a local SHA-256 inventory. The extracted subset omits sweeps and all other sensor streams.
+
+For a smaller transfer, replace the first two commands above with the following. The first 608 MiB of this specific archive contain all required records and images. The script verifies a project-pinned prefix digest. This prefix is intentionally incomplete and cannot be treated as a full gzip archive.
+
+```bash
+uv run --locked python scripts/fetch_mini.py --front-only
+uv run --locked python scripts/prepare_front.py --archive data/raw/front-cache/prefix.gz
+```
+
+The optional encoder check uses the first front frame of a training scene. It downloads the official CLIP checkpoint on first use if absent from the specified cache.
+
+## Scope and validation
+
+The versioned [project split](configs/mini_split.toml) separates scenes and source logs. Official mini_val serves as a local holdout. This is a custom protocol, separate from the official benchmark. The counts below are pre-window keyframes.
+
+| Split | Scenes | Source logs | Keyframes |
+| --- | ---: | ---: | ---: |
+| Train | 6 | 4 | 244 |
+| Development | 2 | 2 | 79 |
+| Holdout | 2 | 2 | 81 |
+
+Mini is a pipeline and feasibility dataset. Its ten scenes provide little evidence about long-tail generalization. See the [experiment protocol](experiments/README.md) for controls. No behavior prediction results have been reported.
+
+## Storage
+
+Keep input files in `data/raw/`, derived tables in `data/processed/` and cached frame representations in `data/features/`. Store checkpoint files in `checkpoints/`. All are ignored by Git. Cache frozen visual features per unique frame with the camera token, dataset version, model checksum, preprocessing revision and dtype. Fit any learned normalization on training scenes only.

@@ -1,0 +1,7 @@
+seed = 42
+device = "auto"
+clip_model = "ViT-B/32"
+dataset = "v1.0-mini"
+camera = "CAM_FRONT"
+history_seconds = 2.0
+future_seconds = 2.0

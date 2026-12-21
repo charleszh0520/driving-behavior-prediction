@@ -1,0 +1,8 @@
+# Project split for v1.0-mini. Official mini_val is reserved as a local holdout.
+# With seed 42, draw two dev scenes from sorted single-scene logs in mini_train.
+# The three scenes sharing one log must stay together.
+version = "v1.0-mini"
+seed = 42
+train = ["scene-0553", "scene-0655", "scene-0757", "scene-1077", "scene-1094", "scene-1100"]
+dev = ["scene-0061", "scene-0796"]
+test = ["scene-0103", "scene-0916"]
