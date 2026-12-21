@@ -36,6 +36,14 @@ uv run --locked python scripts/prepare_front.py --archive data/raw/front-cache/p
 
 The optional encoder check uses the first front frame of a training scene. It downloads the official CLIP checkpoint on first use if absent from the specified cache.
 
+## Inspect a training trajectory
+
+Run `uv run --locked python scripts/inspect_trajectory.py --scene scene-1094` after preparing the front keyframes. The script writes one CSV per training scene, a summary and the selected plot under `results/trajectories/`. It rejects dev and holdout scene names.
+
+Follow `sample.next` within each scene and join the CAM_FRONT keyframe to its own ego pose. Use integer microsecond timestamps before converting elapsed time to seconds. Estimate speed from planar displacement divided by the actual interval, then wrap successive yaw differences into the shortest signed turn before dividing by elapsed time. Each interval is recorded at its ending frame. The first row has empty motion fields. These are estimates derived from poses rather than direct wheel-speed measurements.
+
+The stationary scene-0553 serves as a noise check. The moving example scene-1094 has 40 observations and 39 intervals, including a transition across the ±180° heading boundary. The scene-wide plot is for diagnosis only. Prediction inputs must end at the last observed frame.
+
 ## Scope and validation
 
 The versioned [project split](configs/mini_split.toml) separates scenes and source logs. Official mini_val serves as a local holdout. This is a custom protocol, separate from the official benchmark. The counts below are pre-window keyframes.
