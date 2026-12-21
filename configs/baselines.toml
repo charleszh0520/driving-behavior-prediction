@@ -1,0 +1,13 @@
+# Fixed before scoring dev. The first seed is the teaching example.
+seeds = [42, 43, 44]
+device = "cpu"
+batch_size = 16
+epochs = 30
+hidden = [32, 16]
+learning_rate = 0.003
+weight_decay = 0.01
+
+[overfit]
+examples = 8
+epochs = 400
+learning_rate = 0.01

@@ -69,7 +69,20 @@ The versioned [project split](configs/mini_split.toml) separates scenes and sour
 | Development | 2 | 2 | 79 |
 | Holdout | 2 | 2 | 81 |
 
-Mini is a pipeline and feasibility dataset. Its ten scenes provide little evidence about long-tail generalization. See the [experiment protocol](experiments/README.md) for controls. No behavior prediction results have been reported.
+Mini is a pipeline and feasibility dataset. Its ten scenes provide little evidence about long-tail generalization. See the [experiment protocol](experiments/README.md) for controls.
+
+## Train and evaluate the baselines
+
+After building the windows, run both commands at the repository root.
+
+```bash
+uv run --locked python scripts/run_baselines.py
+uv run --locked python scripts/plot_baselines.py
+```
+
+The [development report](experiments/baselines.md) compares a majority predictor with the state-only MLP on 63 windows from two development scenes. The MLP improved lateral macro-F1 but missed every deceleration. The holdout remains unscored.
+
+The runner writes `metrics.json`, per-seed inference checkpoints and validation predictions under `results/baselines/`. The plotting command renders `confusion.png` for the first configured seed. Pass `--output results/another-run` to both commands to keep a separate run.
 
 ## Storage
 

@@ -11,4 +11,4 @@
 - Set unique training budgets after the window inventory. Match architecture, update count and batch size across selectors. Account separately for mining, warmup and gradient computation. Document replacement sampling and repeated seeds. Do not score final holdout examples for selection.
 - Report both heads with class order, class counts, per-class precision and recall, macro-F1, confusion matrices, missing-class policy, selected sample count, training and selection time and supported memory statistics. Inspect errors and record limitations before claiming improvement.
 
-No training or evaluation runs have been added yet.
+The [first baseline report](baselines.md) covers the majority predictor and state-only MLP. Visual controls and selection experiments remain pending.
