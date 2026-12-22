@@ -1,70 +1,24 @@
 """Run fixed-budget driving baselines on mini. Never read test examples."""
 
 import argparse
-import hashlib
 import json
 import statistics
 import tomllib
-from dataclasses import asdict
 from pathlib import Path
 
 import torch
 
 from driving.dataset import DrivingDataset
 from driving.evaluation import class_ids, evaluate, predict_logits
+from driving.inputs import read_inputs
 from driving.runtime import resolve_device
 from driving.state import CLASSES, load_checkpoint, majority_classes, save_checkpoint
 from driving.training import fit_state, tiny_subset
-from driving.windows import STATE_COLUMNS, WindowConfig
 
 
 def write_json(path: Path, report: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
-
-
-def read_inputs() -> tuple[DrivingDataset, DrivingDataset, dict]:
-    local = tomllib.loads(Path("configs/local.toml").read_text())
-    split = tomllib.loads(Path("configs/mini_split.toml").read_text())
-    root = Path("data/processed") / local["dataset"]
-    report = json.loads((root / "report.json").read_text())
-    if (
-        report["dataset"] != split["version"]
-        or report["camera"] != local["camera"]
-        or report["settings"] != asdict(WindowConfig.from_config(local))
-        or report["state_columns"] != list(STATE_COLUMNS)
-    ):
-        raise ValueError("Rebuild windows for the current data and feature configuration")
-    hashes = {}
-    datasets = {}
-    for name in ("train", "dev"):
-        path = root / f"{name}.jsonl"
-        hashes[name] = hashlib.sha256(path.read_bytes()).hexdigest()
-        data = DrivingDataset.from_jsonl(path)
-        if len(data) != report["splits"][name]["windows"] or {w.scene for w in data.windows} != set(
-            split[name]
-        ):
-            raise ValueError(f"Unexpected {name} inventory")
-        datasets[name] = data
-    train, dev = datasets["train"], datasets["dev"]
-    if {w.scene for w in train.windows} & {w.scene for w in dev.windows}:
-        raise ValueError("Shared scenes")
-    if {c for w in train.windows for c in w.camera_tokens} & {
-        c for w in dev.windows for c in w.camera_tokens
-    }:
-        raise ValueError("Shared input frame")
-    return (
-        train,
-        dev,
-        {
-            "dataset": local["dataset"],
-            "split": split,
-            "settings": report["settings"],
-            "data_sha256": hashes,
-            "torch": str(torch.__version__),
-            "lock_sha256": hashlib.sha256(Path("uv.lock").read_bytes()).hexdigest(),
-        },
-    )
 
 
 def overfit_check(train: DrivingDataset, config: dict, device: torch.device) -> dict:

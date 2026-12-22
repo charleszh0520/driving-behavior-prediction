@@ -17,10 +17,14 @@ class DrivingDataset(Dataset):
         windows: Sequence[Window],
         root: Path = Path("data/raw/nuscenes"),
         transform: Callable[[Image.Image], torch.Tensor] | None = None,
+        embeddings: dict[str, torch.Tensor] | None = None,
     ) -> None:
+        if transform is not None and embeddings is not None:
+            raise ValueError("Choose raw images or cached embeddings")
         self.windows = list(windows)
         self.root = root
         self.transform = transform
+        self.embeddings = embeddings
 
     @classmethod
     def from_jsonl(cls, path: Path, **kwargs) -> "DrivingDataset":
@@ -43,6 +47,8 @@ class DrivingDataset(Dataset):
             "longitudinal": torch.tensor(window.longitudinal, dtype=torch.long),
             "lateral": torch.tensor(window.lateral, dtype=torch.long),
         }
+        if self.embeddings is not None:
+            item["embeddings"] = torch.stack([self.embeddings[t] for t in window.camera_tokens])
         if self.transform is not None:
             frames = []
             for name in window.filenames:

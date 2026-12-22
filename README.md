@@ -87,3 +87,15 @@ The runner writes `metrics.json`, per-seed inference checkpoints and validation 
 ## Storage
 
 Keep input files in `data/raw/`, derived tables in `data/processed/` and cached frame representations in `data/features/`. Store checkpoint files in `checkpoints/`. All are ignored by Git. Cache frozen visual features per unique frame with the camera token, dataset version, model checksum, preprocessing revision and dtype. Fit any learned normalization on training scenes only.
+
+## Cache frozen visual features
+
+After window preparation and the encoder check above, use the local ViT-B/32 weights.
+
+```bash
+uv run --locked python scripts/cache_features.py --verify
+```
+
+[Cache preparation](src/driving/features.py) validates mini train/dev histories against raw sample chains, including anchor, order, filename and split. Each split has an archive indexed by camera token. Its key includes the image bytes, filenames, tokens, dataset, weight checksum, preprocessing, package versions, lockfile and embedding convention. A changed key requires a fresh archive. A corrupt archive fails validation. The encoder runs only on cache misses or explicit verification. The optional check re-encodes the first window from each train and dev scene.
+
+The frozen vectors are L2-normalized before temporal averaging. Loading with `driving.features.visual_inputs()` gives a training dataset, a development dataset and source metadata. A batch has `embeddings` of shape [B,5,512], `state` of shape [B,4,4] and two integer targets of shape [B]. See the [comparison protocol](experiments/day2_protocol.md).

@@ -1,0 +1,11 @@
+# The full-data visual controls inherit the state baseline settings.
+baseline = "configs/baselines.toml"
+visual_width = 16
+pooling = "mean"
+
+[selection]
+budgets = [48, 96]
+methods = ["random", "balanced", "hard"]
+pilot_size = 16
+pilot_steps = 20
+updates = 390
