@@ -99,3 +99,12 @@ uv run --locked python scripts/cache_features.py --verify
 [Cache preparation](src/driving/features.py) validates mini train/dev histories against raw sample chains, including anchor, order, filename and split. Each split has an archive indexed by camera token. Its key includes the image bytes, filenames, tokens, dataset, weight checksum, preprocessing, package versions, lockfile and embedding convention. A changed key requires a fresh archive. A corrupt archive fails validation. The encoder runs only on cache misses or explicit verification. The optional check re-encodes the first window from each train and dev scene.
 
 The frozen vectors are L2-normalized before temporal averaging. Loading with `driving.features.visual_inputs()` gives a training dataset, a development dataset and source metadata. A batch has `embeddings` of shape [B,5,512], `state` of shape [B,4,4] and two integer targets of shape [B]. See the [comparison protocol](experiments/day2_protocol.md).
+
+## Train the visual controls
+
+```bash
+uv run --locked python scripts/run_visual.py
+uv run --locked python scripts/plot_visual.py
+```
+
+The [visual results](experiments/visual.md) cover vision-only and fused models, plus a paired intervention that zeroes the trained visual branch. Each seed has a checkpoint and an ordered JSONL under `results/visual/`. The plot shows the left-minus-straight logit difference on the only development scene with left turns.

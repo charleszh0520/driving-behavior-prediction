@@ -1,4 +1,4 @@
-"""Fit state baselines on the supplied training subset, without dev feedback."""
+"""Fit behavior models on the supplied training subset, without dev feedback."""
 
 from math import isfinite
 from random import Random
@@ -8,6 +8,7 @@ import torch
 from torch.nn import functional as F
 
 from driving.dataset import DrivingDataset, make_loader
+from driving.fusion import VisualMLP, batch_logits
 from driving.runtime import seed_everything
 from driving.state import CLASSES, StateMLP
 
@@ -24,6 +25,30 @@ def fit_state(
     seed_everything(seed)
     model = StateMLP(len(train.windows[0].state), config["hidden"])
     model.fit_scaler(train)
+    return model, optimize(model, train, config, seed, device)
+
+
+def fit_visual(
+    train: DrivingDataset, config: dict, seed: int, device: torch.device, mode: str
+) -> tuple[VisualMLP, dict]:
+    if not len(train) or train.embeddings is None or config["epochs"] < 1:
+        raise ValueError("Need cached training examples and a positive epoch budget")
+    if config["pooling"] != "mean":
+        raise ValueError("Only temporal mean pooling is implemented")
+    seed_everything(seed)
+    model = VisualMLP(mode, len(train.windows[0].state), config["hidden"], config["visual_width"])
+    if model.state is not None:
+        model.state.fit_scaler(train)
+    return model, optimize(model, train, config, seed, device)
+
+
+def optimize(
+    model: StateMLP | VisualMLP,
+    train: DrivingDataset,
+    config: dict,
+    seed: int,
+    device: torch.device,
+) -> dict:
     model.to(device).train()
     loader = make_loader(train, config["batch_size"], shuffle=True, seed=seed)
     optimizer = torch.optim.AdamW(
@@ -41,7 +66,7 @@ def fit_state(
         for batch in loader:
             batch = {key: t.to(device) for key, t in batch.items()}
             optimizer.zero_grad(set_to_none=True)
-            loss = dual_loss(model(batch["state"]), batch)
+            loss = dual_loss(batch_logits(model, batch), batch)
             loss.backward()
             optimizer.step()
             total += loss.detach() * len(batch["state"])
@@ -49,7 +74,8 @@ def fit_state(
     seconds = perf_counter() - start
     if not all(map(isfinite, history)):
         raise RuntimeError("Non-finite training loss")
-    return model.eval(), {
+    model.eval()
+    return {
         "n": len(train),
         "seed": seed,
         "updates": len(loader) * len(history),

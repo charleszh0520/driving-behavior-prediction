@@ -22,7 +22,7 @@ def majority_classes(train: DrivingDataset) -> dict[str, int]:
     }
 
 
-class StateMLP(nn.Module):
+class StateEncoder(nn.Module):
     """Standardize channels, preserve temporal order, and share the hidden layers."""
 
     def __init__(self, steps: int, hidden: list[int]) -> None:
@@ -37,9 +37,6 @@ class StateMLP(nn.Module):
         for inp, out in pairwise(widths):
             layers.extend([nn.Linear(inp, out), nn.ReLU()])
         self.encoder = nn.Sequential(*layers)
-        self.heads = nn.ModuleDict(
-            {name: nn.Linear(widths[-1], len(labels)) for name, labels in CLASSES.items()}
-        )
 
     @torch.no_grad()
     def fit_scaler(self, train: DrivingDataset) -> None:
@@ -50,11 +47,24 @@ class StateMLP(nn.Module):
         self.mean.copy_(mean)
         self.scale.copy_(torch.where(std < 1e-6, 1.0, std))
 
-    def forward(self, state: torch.Tensor) -> dict[str, torch.Tensor]:
+    def forward(self, state: torch.Tensor) -> torch.Tensor:
         if state.ndim != 3 or state.shape[1:] != (self.steps, len(STATE_COLUMNS)):
             raise ValueError("Expected [batch, steps, channels]")
         standardized = (state - self.mean) / self.scale
-        hidden = self.encoder(standardized.flatten(start_dim=1))
+        return self.encoder(standardized.flatten(start_dim=1))
+
+
+class StateMLP(StateEncoder):
+    """Keep the state-only checkpoint layout and initialization order."""
+
+    def __init__(self, steps: int, hidden: list[int]) -> None:
+        super().__init__(steps, hidden)
+        self.heads = nn.ModuleDict(
+            {name: nn.Linear(hidden[-1], len(labels)) for name, labels in CLASSES.items()}
+        )
+
+    def forward(self, state: torch.Tensor) -> dict[str, torch.Tensor]:
+        hidden = super().forward(state)
         return {name: head(hidden) for name, head in self.heads.items()}
 
 

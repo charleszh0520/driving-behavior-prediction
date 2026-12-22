@@ -3,19 +3,21 @@
 import torch
 
 from driving.dataset import DrivingDataset, make_loader
+from driving.fusion import VisualMLP, batch_logits
 from driving.metrics import classification_metrics
 from driving.state import CLASSES, StateMLP
 
 
 @torch.inference_mode()
 def predict_logits(
-    model: StateMLP, data: DrivingDataset, batch_size: int
+    model: StateMLP | VisualMLP, data: DrivingDataset, batch_size: int, *, zero_vision: bool = False
 ) -> dict[str, torch.Tensor]:
     model.eval()
     device = next(model.parameters()).device
     predictions = {h: [] for h in CLASSES}
     for batch in make_loader(data, batch_size, shuffle=False, seed=0):
-        logits = model(batch["state"].to(device))
+        inputs = {k: v.to(device) for k, v in batch.items() if k in ("state", "embeddings")}
+        logits = batch_logits(model, inputs, zero_vision=zero_vision)
         for h in CLASSES:
             predictions[h].append(logits[h].cpu())
     return {h: torch.cat(parts) for h, parts in predictions.items()}
