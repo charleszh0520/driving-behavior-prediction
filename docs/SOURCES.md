@@ -24,4 +24,4 @@ The local SHA-256 for the official full archive is `943037abbb3b26b3070dc76504a4
 
 ## Local work
 
-Runtime setup, acquisition utilities, tests and project protocol are local work. The proposed labeling rules, causal window builder, model heads, visual controls and fixed-budget experiments require separate implementation and evaluation. Credit the data, SDK, encoder and research ideas in any report.
+Runtime setup, acquisition utilities, tests and project protocol are local work. The labeling rules, causal window builder, model heads, visual controls and fixed-budget selection experiments were implemented locally. See the [development reports](../experiments/README.md). Credit the data, SDK, encoder and research ideas in any report.

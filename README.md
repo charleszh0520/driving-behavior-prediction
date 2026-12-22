@@ -108,3 +108,11 @@ uv run --locked python scripts/plot_visual.py
 ```
 
 The [visual results](experiments/visual.md) cover vision-only and fused models, plus a paired intervention that zeroes the trained visual branch. Each seed has a checkpoint and an ordered JSONL under `results/visual/`. The plot shows the left-minus-straight logit difference on the only development scene with left turns.
+
+## Compare training subsets
+
+```bash
+uv run --locked python scripts/run_selection.py
+```
+
+The [subset study](experiments/selection.md) compares random, balanced and high-loss selection at 48 and 96 unique training windows. It logs pool membership, selected IDs, pilot IDs, hard scores, timing, class support, precision, recall, confusion matrices and both macro-F1 conventions in `results/selection/metrics.json`. Per-seed checkpoints and dev predictions accompany the report. Use `--output results/selection-replay` to reproduce it separately.
