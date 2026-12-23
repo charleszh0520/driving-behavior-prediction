@@ -1,0 +1,13 @@
+# Subsample AV2 Sensor train without touching the official validation or test logs.
+salt = "av2-driving-day3-v1"
+train_pool = 128
+evaluation = 64
+camera = "ring_front_center"
+period_ms = 500
+validation_logs = 32
+block_windows = 4
+# Ordered rarest first. Each row requests two distinct source logs with four common labels.
+joint_pairs = [[1,2],[0,0],[1,0],[0,2],[0,1],[2,1],[0,1],[2,1],[1,1],[1,1],[1,1],[1,1]]
+draws = 12
+fit_seeds = [42,43,44]
+draw_seed = 20261223
