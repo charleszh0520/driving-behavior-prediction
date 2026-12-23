@@ -15,3 +15,7 @@
 The [frozen final protocol](day3_protocol.md) preceded the [evaluation of both reserved logs](final.md). Keep them outside training, selection and subsequent development studies.
 
 The [exploratory follow-up](robustness.md) checks source-log dependence, selection and fitting seeds, and conditional resampling. Its [protocol](robustness_protocol.md) records the post-hoc nature of the failure analysis.
+
+## Matched data expansion
+
+The [AV2 Sensor protocol](av2_protocol.md) and [2 by 2 pilot report](av2.md) concern a separate source of real driving data. All inputs came from AV2 Sensor train. This is a controlled validation study, with official validation and test data left out.

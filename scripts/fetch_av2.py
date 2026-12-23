@@ -30,6 +30,35 @@ def get(url, path, limit, etag=None):
         return
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".partial")
+    if etag and tmp.exists() and 0 < tmp.stat().st_size < limit:
+        while tmp.stat().st_size < limit:
+            start = tmp.stat().st_size
+            end = min(start + 16384, limit) - 1
+            chunk = subprocess.check_output(
+                [
+                    "curl",
+                    "-fsS",
+                    "--retry",
+                    "4",
+                    "--retry-all-errors",
+                    "--max-time",
+                    "25",
+                    "--range",
+                    f"{start}-{end}",
+                    "--max-filesize",
+                    str(end - start + 1),
+                    url.replace(
+                        "argoverse.s3.amazonaws.com", "argoverse.s3.us-east-1.amazonaws.com"
+                    ),
+                ]
+            )
+            if len(chunk) != end - start + 1:
+                raise ValueError("Incomplete camera image range")
+            with tmp.open("ab") as f:
+                f.write(chunk)
+        if valid(tmp):
+            tmp.replace(path)
+            return
     subprocess.run(
         [
             "curl",

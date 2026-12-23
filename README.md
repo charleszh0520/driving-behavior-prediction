@@ -132,3 +132,19 @@ uv run --locked python scripts/plot_robustness.py
 ```
 
 [Results and interpretation](experiments/robustness.md) include leave-one-log-out validation, a zero-image training control, independent selection and fitting seeds, and matched resampling of one failure case. Outputs are local to `results/robustness/`.
+
+## Expand to Argoverse 2 Sensor
+
+The [AV2 protocol](experiments/av2_protocol.md) fixes two matched coverage levels, a blank-input control and paired validation-log intervals. This uses a separate dataset and keeps the original mini evaluation frozen. Read the [attribution and access notes](docs/SOURCES.md) first. Run from the repository root using the existing CLIP weights. Pose conversion uses a standalone PyArrow environment so the original classifier lock stays unchanged.
+
+```bash
+uv run --locked python scripts/fetch_av2.py
+uv run --no-project scripts/index_av2.py
+uv run --locked python scripts/prepare_av2.py
+uv run --locked python scripts/fetch_av2.py --images
+uv run --locked python scripts/run_av2.py
+uv run --locked python scripts/audit_av2.py
+uv run --locked python scripts/plot_av2.py
+```
+
+These commands select a subset of the public train split. They request inventories and poses for 192 logs plus 448 front images from 56 of those logs. Downloads resume at file boundaries. Keep materialized tables in `data/processed/av2/`, the frozen embeddings in `data/features/av2/` and predictions and charts in `results/av2/`. Use the [pilot report](experiments/av2.md) for the measured effects and limitations.
