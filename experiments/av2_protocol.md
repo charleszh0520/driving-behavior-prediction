@@ -17,3 +17,7 @@ Each training set has 48 windows with the same city-by-label histogram. Compare 
 ## Analysis
 
 Report per-head supported macro-F1 and fixed-three macro-F1. Average scores across fits within each draw, then over draws. For each head report low and high visual lift (fused minus state), and the interaction (high lift minus low lift). Positive interaction alone is insufficient to demonstrate benefit at high coverage. Estimate 95% percentile intervals by paired resampling of whole evaluation logs with replacement (2,000 draws, seed 20261223). Use fixed-three F1 for every resample to avoid changing classes. This interval conditions on the selected training logs and the fitted models. Show seed sensitivity and per-class results. More logs also change history overlap and effective sample size. This pilot cannot separately identify all aspects of diversity.
+
+## Additional spatial check
+
+Before model fitting, four validation log pairs had sampled city-frame poses less than 100 m apart. As a sensitivity analysis, connect any two validation logs meeting this rule within a city and bootstrap the connected components with replacement. Keep the prespecified per-log estimate as primary. The grouping is a geographic heuristic, not a map-based route annotation.
