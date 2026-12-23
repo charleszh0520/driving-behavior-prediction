@@ -1,6 +1,6 @@
 # Data-Efficient Multimodal Driving Behavior Prediction with Targeted Sample Selection
 
-Can past camera frames improve a prediction made from ego motion alone? Can a limited training budget cover rare maneuvers more effectively? This project will predict two independent three-way behavior labels about two seconds ahead. It is an offline research prototype.
+Can past camera frames improve a prediction made from ego motion alone? Can a limited training budget cover rare maneuvers more effectively? This project predicts two independent three-way behavior labels about two seconds ahead. It is an offline research prototype.
 
 ## Local setup
 
@@ -80,7 +80,7 @@ uv run --locked python scripts/run_baselines.py
 uv run --locked python scripts/plot_baselines.py
 ```
 
-The [development report](experiments/baselines.md) compares a majority predictor with the state-only MLP on 63 windows from two development scenes. The MLP improved lateral macro-F1 but missed every deceleration. The holdout remains unscored.
+The [development report](experiments/baselines.md) compares a majority predictor with the state-only MLP on 63 windows from two development scenes. The MLP improved lateral macro-F1 but missed every deceleration. The later [frozen holdout report](experiments/final.md) covers the two separate test scenes.
 
 The runner writes `metrics.json`, per-seed inference checkpoints and validation predictions under `results/baselines/`. The plotting command renders `confusion.png` for the first configured seed. Pass `--output results/another-run` to both commands to keep a separate run.
 
@@ -116,3 +116,19 @@ uv run --locked python scripts/run_selection.py
 ```
 
 The [subset study](experiments/selection.md) compares random, balanced and high-loss selection at 48 and 96 unique training windows. It logs pool membership, selected IDs, pilot IDs, hard scores, timing, class support, precision, recall, confusion matrices and both macro-F1 conventions in `results/selection/metrics.json`. Per-seed checkpoints and dev predictions accompany the report. Use `--output results/selection-replay` to reproduce it separately.
+
+## Review the frozen evaluation
+
+The [protocol](experiments/day3_protocol.md) and [results](experiments/final.md) cover two held-out logs. Run `uv run --locked python scripts/run_final.py` to check the original artifacts without constructing test windows. On a fresh exact reproduction, adding `--score` evaluates the complete frozen panel and creates `results/final/` once. The local manifest pins byte-identical files from this build. It may reject retraining on a different platform. Keep the manifest fixed. Use `uv run --locked python scripts/verify_final.py` to audit saved decisions without rerunning inference.
+
+## Investigate split and seed sensitivity
+
+After the original development workflows, run these separate train/dev diagnostics. They never load final predictions or train on final windows.
+
+```bash
+uv run --locked python scripts/run_robustness.py
+uv run --locked python scripts/diagnose_hard.py
+uv run --locked python scripts/plot_robustness.py
+```
+
+[Results and interpretation](experiments/robustness.md) include leave-one-log-out validation, a zero-image training control, independent selection and fitting seeds, and matched resampling of one failure case. Outputs are local to `results/robustness/`.

@@ -12,4 +12,6 @@
 4. [Visual results](visual.md) compare the original controls with frozen vision and state fusion, including paired visual ablation.
 5. [Selection results](selection.md) cover random, balanced and high-loss sampling on training data.
 
-The local final holdout remains unscored. Freeze evaluation settings before generating its labels. Keep its data outside selection, normalization fitting and tuning.
+The [frozen final protocol](day3_protocol.md) preceded the [evaluation of both reserved logs](final.md). Keep them outside training, selection and subsequent development studies.
+
+The [exploratory follow-up](robustness.md) checks source-log dependence, selection and fitting seeds, and conditional resampling. Its [protocol](robustness_protocol.md) records the post-hoc nature of the failure analysis.
