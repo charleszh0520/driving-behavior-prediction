@@ -2,7 +2,7 @@
 
 Can past camera frames improve a prediction made from ego motion alone? Can a limited training budget cover rare maneuvers more effectively? This project predicts two independent three-way behavior labels about two seconds ahead. It is an offline research prototype.
 
-**[Diversity-aware hard selection](experiments/diversity_fused.md)** improved both speed and turn macro-F1 over Random at 48 and 96 training windows on Argoverse 2, using the same grouped cross-validation folds for motion-only and CLIP fusion models. At 96 windows, the fused model gained 4.65 points for speed and 2.99 points for turns. The advantage over a simpler two-candidate tournament was inconsistent. The [nuScenes mini experiment](experiments/diversity.md) also showed no stable advantage over Random. Mining requires access to the labeled training pool.
+**[Diversity-aware hard selection](experiments/diversity_fused.md)** improved both speed and turn macro-F1 over Random at 48 and 96 training windows on Argoverse 2, using the same grouped cross-validation folds for motion-only and CLIP fusion models. At 96 windows, the fused model gained 4.65 points for speed and 2.99 points for turns. The [scene and temporal ablation](experiments/av2_ablation.md) identified two fused speed conditions where temporal spacing beat a two-candidate tournament after a simultaneous check. Both had lower deceleration recall. The [nuScenes mini experiment](experiments/diversity.md) also showed no stable advantage over Random. Mining requires access to the labeled training pool.
 
 ![Gains in macro-F1 from replacing Random with Diverse Hard for two AV2 model families](docs/diversity_fused.png)
 
@@ -184,3 +184,16 @@ For the [fixed-subset control](experiments/diversity_transfer_protocol.md), keep
 uv run --locked python scripts/compare_av2_selection.py --workers 4
 uv run --locked python scripts/plot_diversity.py --av2-only
 ```
+
+### Separate scene coverage from temporal overlap
+
+See the [results](experiments/av2_ablation.md) and [comparison table](experiments/av2_ablation.csv). The [AV2 ablation protocol](experiments/av2_ablation_protocol.md) varies the number of available logs (24, 48, 96) and the final training subset size (48, 96, 160). It compares the global two-candidate tournament against each constraint separately, both together and an additional within-log tournament. Prepare the AV2 pool and CLIP cache as above.
+
+```bash
+uv run --locked python scripts/run_av2_ablation.py --workers 4
+uv run --locked python scripts/analyze_av2_ablation.py
+uv run --locked python scripts/audit_av2_ablation.py
+uv run --locked python scripts/plot_av2_ablation.py
+```
+
+The default output directory is `results/av2-ablation/`. Start with an empty directory. Add `--check-prior` to the audit command if both original AV2 selection panels are present in their default locations. This also compares the common pilot scores, selections and predictions with those earlier runs. The analysis writes per-run scores and selection diagnostics in `summary.json` and aggregate paired results in `contrasts.csv`.
