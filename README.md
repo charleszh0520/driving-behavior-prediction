@@ -2,6 +2,10 @@
 
 Can past camera frames improve a prediction made from ego motion alone? Can a limited training budget cover rare maneuvers more effectively? This project predicts two independent three-way behavior labels about two seconds ahead. It is an offline research prototype.
 
+**[Diversity-aware hard selection](experiments/diversity.md)** improved speed and turn macro-F1 over uniform sampling at both 48 and 96 training windows in a grouped validation study on Argoverse 2 with a state-only model. On nuScenes mini with CLIP fusion, the same selector showed no consistent advantage. A control that simply keeps the harder of two random candidates captured much of the AV2 gain. The comparison fixes the final subset size and optimizer steps. Mining still needs the labeled candidate pool.
+
+![Change in macro-F1 relative to Random for both models, budgets and prediction heads](docs/diversity.png)
+
 ## Local setup
 
 Use Python 3.12, uv, curl and gzip. Run commands at the repository root. The lockfile pins Python dependencies and the upstream CLIP source. The exported requirements file lists runtime packages for pip users.
@@ -148,3 +152,16 @@ uv run --locked python scripts/plot_av2.py
 ```
 
 These commands select a subset of the public train split. They request inventories and poses for 192 logs plus 448 front images from 56 of those logs. Downloads resume at file boundaries. Keep materialized tables in `data/processed/av2/`, the frozen embeddings in `data/features/av2/` and predictions and charts in `results/av2/`. Use the [pilot report](experiments/av2.md) for the measured effects and limitations.
+
+## Compare diversity-aware hard selection
+
+Prepare the nuScenes train/dev feature cache and run the first two AV2 commands above to index poses. The AV2 arm uses only the 128 training pool logs and needs no AV2 images. Run from this repository root. The [protocol](experiments/diversity_protocol.md) specifies five selectors, two budgets and paired selection and fitting seeds.
+
+```bash
+uv run --locked python scripts/run_diversity.py --workers 4
+uv run --locked python scripts/analyze_diversity.py
+uv run --locked python scripts/audit_diversity.py
+uv run --locked python scripts/plot_diversity.py
+```
+
+The first three commands accept `--output` for a separate run. The runner requires an empty output directory. The plot reads the default `results/diversity/summary.json` and updates `docs/diversity.png`. The [report](experiments/diversity.md) includes the stronger mining controls, per-class tradeoffs, conditional intervals and compute costs. No final holdout scoring is needed.
