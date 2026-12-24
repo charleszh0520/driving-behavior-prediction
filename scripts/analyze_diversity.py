@@ -151,6 +151,10 @@ def main():
     metadata = json.loads((folder / "manifest.json").read_text())
     if metadata["protocol_sha256"] != sha256(Path("experiments/diversity_protocol.md")):
         raise ValueError("Protocol changed")
+    if "av2_fused" in metadata["panels"] and metadata["fused_protocol_sha256"] != sha256(
+        Path("experiments/diversity_fused_protocol.md")
+    ):
+        raise ValueError("Fused protocol changed")
     summary = {name: analyze(folder, name, metadata) for name in metadata["panels"]}
     (folder / "summary.json").write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n")
 

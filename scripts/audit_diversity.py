@@ -8,7 +8,7 @@ from pathlib import Path
 from random import Random
 
 import numpy as np
-from run_diversity import DESIGN, PROTOCOL, describe, panels
+from run_diversity import DESIGN, FUSED_PROTOCOL, PROTOCOL, describe, panels
 from sklearn.metrics import confusion_matrix, f1_score
 
 from driving.diversity import METHODS, paired_orders
@@ -45,11 +45,14 @@ def main():
     meta = json.loads((folder / "manifest.json").read_text())
     summary = json.loads((folder / "summary.json").read_text())
     config, policy = settings()
-    specs, source = panels()
+    fused = "av2_fused" in meta["panels"]
+    specs, source = panels(fused)
     design = tomllib.loads(DESIGN.read_text())
     assert meta["design"] == design and meta["protocol_sha256"] == sha256(PROTOCOL)
     assert meta["panels"] == describe(specs) and meta["lock_sha256"] == sha256(Path("uv.lock"))
-    assert meta["mini_source"] == json.loads(json.dumps(source))
+    if fused:
+        assert meta["fused_protocol_sha256"] == sha256(FUSED_PROTOCOL)
+    assert meta["av2_source" if fused else "mini_source"] == json.loads(json.dumps(source))
     assert meta["config"] == config and meta["policy"] == {**policy, "methods": list(METHODS)}
     audits = Counter()
     for panel, (splits, _, mode) in specs.items():

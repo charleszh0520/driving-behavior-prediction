@@ -2,9 +2,9 @@
 
 Can past camera frames improve a prediction made from ego motion alone? Can a limited training budget cover rare maneuvers more effectively? This project predicts two independent three-way behavior labels about two seconds ahead. It is an offline research prototype.
 
-**[Diversity-aware hard selection](experiments/diversity.md)** improved speed and turn macro-F1 over uniform sampling at both 48 and 96 training windows in a grouped validation study on Argoverse 2 with a state-only model. On nuScenes mini with CLIP fusion, the same selector showed no consistent advantage. A control that simply keeps the harder of two random candidates captured much of the AV2 gain. The comparison fixes the final subset size and optimizer steps. Mining still needs the labeled candidate pool.
+**[Diversity-aware hard selection](experiments/diversity_fused.md)** improved both speed and turn macro-F1 over Random at 48 and 96 training windows on Argoverse 2, using the same grouped cross-validation folds for motion-only and CLIP fusion models. At 96 windows, the fused model gained 4.65 points for speed and 2.99 points for turns. The advantage over a simpler two-candidate tournament was inconsistent. The [nuScenes mini experiment](experiments/diversity.md) also showed no stable advantage over Random. Mining requires access to the labeled training pool.
 
-![Change in macro-F1 relative to Random for both models, budgets and prediction heads](docs/diversity.png)
+![Gains in macro-F1 from replacing Random with Diverse Hard for two AV2 model families](docs/diversity_fused.png)
 
 ## Local setup
 
@@ -165,3 +165,22 @@ uv run --locked python scripts/plot_diversity.py
 ```
 
 The first three commands accept `--output` for a separate run. The runner requires an empty output directory. The plot reads the default `results/diversity/summary.json` and updates `docs/diversity.png`. The [report](experiments/diversity.md) includes the stronger mining controls, per-class tradeoffs, conditional intervals and compute costs. No final holdout scoring is needed.
+
+### Run the same selection experiment with AV2 camera features
+
+After indexing AV2 poses, run these commands from the repository root. The downloader reads only the historical front images required by the 128 pool logs. It verifies 3,584 JPEGs (1.07 GB in total) and reuses complete files from the earlier visual pilot. Use the same pinned CLIP checkpoint as above. The cache can resume at log boundaries. See the [fused protocol](experiments/diversity_fused_protocol.md) and [source notes](docs/SOURCES.md).
+
+```bash
+uv run --locked python scripts/fetch_av2_pool.py
+uv run --locked python scripts/cache_av2_pool.py --verify
+uv run --locked python scripts/run_diversity.py --av2-fused --workers 4
+uv run --locked python scripts/analyze_diversity.py --output results/diversity-fused
+uv run --locked python scripts/audit_diversity.py --output results/diversity-fused
+```
+
+For the [fixed-subset control](experiments/diversity_transfer_protocol.md), keep both sets of trial files from the state-only and fused runs at their default paths. The comparison verifies identical splits, pilot indices and random subsets. It trains the fused model on the exact subsets selected by the motion-only pilot.
+
+```bash
+uv run --locked python scripts/compare_av2_selection.py --workers 4
+uv run --locked python scripts/plot_diversity.py --av2-only
+```

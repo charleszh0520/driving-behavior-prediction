@@ -11,6 +11,7 @@ from time import perf_counter
 import torch
 
 from driving.av2 import spatial_groups, windows_for
+from driving.av2_features import load_pool
 from driving.dataset import DrivingDataset
 from driving.diversity import METHODS, grouped_assignment, paired_orders
 from driving.features import sha256, visual_inputs
@@ -22,6 +23,7 @@ from driving.windows import WindowConfig
 
 DESIGN = Path("configs/diversity.toml")
 PROTOCOL = Path("experiments/diversity_protocol.md")
+FUSED_PROTOCOL = Path("experiments/diversity_fused_protocol.md")
 
 
 def av2_inputs(design):
@@ -65,12 +67,27 @@ def check_fold(train, valid, groups):
         raise ValueError("Training and evaluation share sources or frames")
 
 
+def attach_pool_features(splits, embeddings):
+    """Give each loader only the frame IDs observable on its own side of the fold."""
+    for _, train, valid in splits:
+        for data in (train, valid):
+            tokens = {t for w in data.windows for t in w.camera_tokens}
+            data.embeddings = {t: embeddings[t] for t in tokens}
+        if train.embeddings.keys() & valid.embeddings.keys():
+            raise ValueError("Shared training and validation images")
+
+
 @cache
-def panels():
+def panels(av2_fused=False):
     torch.set_num_threads(1)
     design = tomllib.loads(DESIGN.read_text())
-    mini, dev, logs, source = mini_inputs()
     av2, groups = av2_inputs(design)
+    if av2_fused:
+        rows = [w for _, _, valid in av2 for w in valid.windows]
+        embeddings, source = load_pool(rows, design["av2_pool_sha256"])
+        attach_pool_features(av2, embeddings)
+        return {"av2_fused": (av2, groups, "fused")}, source
+    mini, dev, logs, source = mini_inputs()
     specs = {
         "mini": (mini, logs, "fused"),
         "av2": (av2, groups, "state"),
@@ -102,7 +119,7 @@ def describe(specs):
 
 def trial(job):
     output, panel, index, seed = job
-    specs, _ = panels()
+    specs, _ = panels(panel == "av2_fused")
     splits, groups, mode = specs[panel]
     _, train, valid = splits[index]
     check_fold(train, valid, groups)
@@ -128,18 +145,20 @@ def trial(job):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=Path("results/diversity"))
+    parser.add_argument("--output", type=Path)
+    parser.add_argument("--av2-fused", action="store_true", help="Run only the AV2 fusion panel")
     parser.add_argument("--workers", type=int, default=1)
     args = parser.parse_args()
+    if args.output is None:
+        args.output = Path("results/diversity-fused" if args.av2_fused else "results/diversity")
     if args.output.exists() and any(args.output.iterdir()):
         parser.error("Choose an empty output directory")
     start = perf_counter()
-    specs, source = panels()
+    specs, source = panels(args.av2_fused)
     design = tomllib.loads(DESIGN.read_text())
     config, policy = settings()
     metadata = {
         "panels": describe(specs),
-        "mini_source": source,
         "design": design,
         "config": config,
         "policy": {**policy, "methods": METHODS},
@@ -147,6 +166,10 @@ def main():
         "lock_sha256": sha256(Path("uv.lock")),
         "workers": args.workers,
     }
+    if args.av2_fused:
+        metadata.update(av2_source=source, fused_protocol_sha256=sha256(FUSED_PROTOCOL))
+    else:
+        metadata["mini_source"] = source
     write_report(args.output / "manifest.json", metadata)
     jobs = [
         (args.output, panel, i, seed)

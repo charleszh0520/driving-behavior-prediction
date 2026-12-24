@@ -1,6 +1,8 @@
 """Plot aggregate effects from the two grouped development experiments."""
 
+import argparse
 import json
+import math
 from pathlib import Path
 
 import matplotlib
@@ -10,13 +12,24 @@ import matplotlib.pyplot as plt
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--av2-only", action="store_true", help="Compare fused and state-only AV2")
+    args = parser.parse_args()
     results = json.loads(Path("results/diversity/summary.json").read_text())
+    upper = (8, "mini", "nuScenes mini", "CLIP + motion", "#5167a4")
+    title = "Does diversity-aware hard mining beat random sampling?"
+    path = "docs/diversity.png"
+    if args.av2_only:
+        results.update(json.loads(Path("results/diversity-fused/summary.json").read_text()))
+        upper = (8, "av2_fused", "Argoverse 2", "CLIP + motion", "#5167a4")
+        title = "AV2 selection gains with and without camera features"
+        path = "docs/diversity_fused.png"
     ink, muted = "#152d43", "#4e6475"
     fig = plt.figure(figsize=(11, 6.45), dpi=160)
     fig.text(
         0.035,
         0.92,
-        "Does diversity-aware hard mining beat random sampling?",
+        title,
         fontsize=18,
         weight="bold",
         color=ink,
@@ -30,6 +43,17 @@ def main():
     )
     ax = fig.add_axes([0.34, 0.185, 0.427, 0.60])
     ax.set(xlim=(-8, 8.5), ylim=(-0.6, 8.75), yticks=[], xticks=[-8, -6, -4, -2, 0, 2, 4, 6, 8])
+    if args.av2_only:
+        limits = [
+            100 * v
+            for panel in ("av2", "av2_fused")
+            for row in results[panel]["budgets"].values()
+            for head in ("longitudinal", "lateral")
+            for v in row[head]["diverse_hard_minus"]["random"]["interval"]
+        ]
+        lo = min(-2, math.floor(min(limits) / 2) * 2)
+        hi = math.ceil(max(limits) / 2) * 2
+        ax.set(xticks=range(lo, hi + 1, 2), xlim=(lo - 0.4, hi + 0.4))
     ax.tick_params(axis="x", colors=muted, length=0, pad=7)
     ax.spines[:].set_visible(False)
     ax.grid(axis="x", color="#e3eaf0", lw=0.9)
@@ -55,7 +79,7 @@ def main():
             ha="left" if x < -0.1 else "center",
         )
     for top, panel, name, model, color in [
-        (8, "mini", "nuScenes mini", "CLIP + motion", "#5167a4"),
+        upper,
         (3, "av2", "Argoverse 2", "Motion only", "#007969"),
     ]:
         label(-0.714, top - 0.35, name, weight="bold", fontsize=12.5, color=color)
@@ -92,7 +116,7 @@ def main():
         fontsize=9.5,
         color=muted,
     )
-    fig.savefig("docs/diversity.png", facecolor="white")
+    fig.savefig(path, facecolor="white")
     plt.close(fig)
 
 
