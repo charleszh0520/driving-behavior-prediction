@@ -1,0 +1,7 @@
+selection_seeds = [101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112]
+av2_pool_sha256 = "89b9774e002e455ffd10c5093946c3c054f7f65db892c2d68b50e92ba429cc35"
+av2_folds = 4
+separation_m = 100
+resamples = 2000
+bootstrap_seed = 20261224
+min_wins = 9
