@@ -1,0 +1,4 @@
+pool_sizes = [24, 48, 96]
+budgets = [48, 96, 160]
+pool_seed = 20261224
+models = ["state", "fused"]
