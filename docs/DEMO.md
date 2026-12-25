@@ -10,6 +10,8 @@ uv run --locked python scripts/verify_final.py
 
 ## 1 · Follow a window
 
+To see each tensor on a real training batch, run `uv run --locked python scripts/trace_fusion.py --batch-size 8`. Compare with `--batch-size 16`. This optional [trace](../scripts/trace_fusion.py) needs the prepared mini data, cached features, shared CLIP checkpoint for checksum validation and seed 42 fused weights. It checks both outputs against the model's forward pass. It uses no holdout examples.
+
 At the last observed frame, five front views cover about two seconds. Four backward motion intervals provide speed, cumulative heading change, yaw rate and elapsed time. The [window builder](../src/driving/windows.py) uses later poses only to derive targets after checking timestamp eligibility. A 1 m/s change between terminal speed estimates defines acceleration or deceleration. A 10° heading change over at least 1 m defines a turn. These rules can confuse a road bend with a deliberate turn.
 
 | Path | Shape through the fused model for a batch of 16 |
