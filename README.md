@@ -6,6 +6,17 @@ Can past camera frames improve a prediction made from ego motion alone? Can a li
 
 ![Gains in macro-F1 from replacing Random with Diverse Hard for two AV2 model families](docs/diversity_fused.png)
 
+## Start with the evidence
+
+The [two-minute walkthrough](docs/DEMO.md) traces one example through the network and separates three experiments that can easily be confused. The headline gains compare **selectors using the same fused predictor**. The [fixed-subset comparison](experiments/diversity_fused.md#separating-the-predictor-from-the-selector) changed the predictor and found weaker speed performance. The [mini holdout](experiments/final.md) exposed a missing training class.
+
+On the original workspace, inspect the saved trials without loading a model or images. A source-only checkout includes the reports and fixture tests. It excludes local results, data and weights.
+
+```bash
+uv run --locked python scripts/inspect_selection.py --budget 96
+uv run --locked python scripts/verify_final.py
+```
+
 ## Local setup
 
 Use Python 3.12, uv, curl and gzip. Run commands at the repository root. The lockfile pins Python dependencies and the upstream CLIP source. The exported requirements file lists runtime packages for pip users.

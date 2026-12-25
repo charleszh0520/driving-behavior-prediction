@@ -19,3 +19,5 @@ The [exploratory follow-up](robustness.md) checks source-log dependence, selecti
 ## Matched data expansion
 
 The [AV2 Sensor protocol](av2_protocol.md) and [2 by 2 pilot report](av2.md) concern a separate source of real driving data. All inputs came from AV2 Sensor train. This is a controlled validation study, with official validation and test data left out.
+
+The later [selection panel](diversity.md) and [fusion comparison](diversity_fused.md) used grouped cross-validation within the AV2 training pool. The [constraint study](av2_ablation.md) separated scene coverage and temporal spacing. See the [walkthrough](../docs/DEMO.md) for paired comparisons and saved-output checks.
