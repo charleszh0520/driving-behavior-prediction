@@ -2,7 +2,7 @@
 
 **Yes for the AV2 state-only model under the predeclared stability rule. No for the original nuScenes mini fusion model.** Both used the same two training budgets. The two panels differ in data, class support, training pool size and model, so the gap between them cannot identify which factor matters.
 
-[Protocol fixed in e768da0](diversity_protocol.md) · [Selector](../src/driving/diversity.py) · [Reproduction](../README.md#compare-diversity-aware-hard-selection)
+[Protocol fixed in 5cd298a](diversity_protocol.md) · [Selector](../src/driving/diversity.py) · [Reproduction](../docs/REPRODUCTION.md#compare-diversity-aware-hard-selection)
 
 ![Paired macro-F1 changes for speed and turn prediction at 48 and 96 windows. All four intervals include zero for nuScenes mini and exclude zero on the positive side for AV2.](../docs/diversity.png)
 

@@ -4,7 +4,7 @@
 
 **The main tradeoff was recall.** In both cases, more constant-speed windows were classified correctly, while fewer accelerations and decelerations were recovered. These results support a targeted choice for longitudinal macro-F1. A system prioritizing rare-event recall would need a different decision criterion.
 
-[Plan fixed before fitting, 4ea57b5](av2_ablation_protocol.md) · [All 180 paired comparisons in CSV](av2_ablation.csv) · [Selection code](../src/driving/av2_ablation.py) · [Reproduction](../README.md#separate-scene-coverage-from-temporal-overlap)
+[Plan fixed before fitting, d973614](av2_ablation_protocol.md) · [All 180 paired comparisons in CSV](av2_ablation.csv) · [Selection code](../src/driving/av2_ablation.py) · [Reproduction](../docs/REPRODUCTION.md#separate-scene-coverage-from-temporal-overlap)
 
 ![All 72 Scene and Temporal gains in macro-F1 points, with an outline for the individual screen and a dot for the additional simultaneous check.](../docs/av2_ablation.png)
 

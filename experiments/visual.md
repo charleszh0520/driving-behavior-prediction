@@ -32,12 +32,12 @@ For each trained fused checkpoint, replace the 16 post-projection visual activat
 | 43 | 0 → 9 | 0 → 1 | 10 | 2 | 0.0883 / 0.1249 |
 | 44 | 0 → 6 | 0 → 1 | 7 | 3 | 0.1029 / 0.1192 |
 
-In scene-0061 at seed 43, anchor `2afb9d` is labeled left. The left and straight logits were 0.165 and 1.769. With vision zeroed they became 1.715 and −0.134. The [paired plot](../results/visual/left_margins.png) shows the left-minus-straight margin for every window in that scene. Across its 16 true left windows, adding vision lowered that margin by 0.45, 3.51 and 3.39 on average across the respective seeds. A score change need not change the predicted class.
+In scene-0061 at seed 43, anchor `2afb9d` is labeled left. The left and straight logits were 0.165 and 1.769. With vision zeroed they became 1.715 and −0.134. The [plotting script](../scripts/plot_visual.py) displays the left-minus-straight margin for every window in that scene. Across its 16 true left windows, adding vision lowered that margin by 0.45, 3.51 and 3.39 on average across the respective seeds. A score change need not change the predicted class.
 
 All 16 left windows belong to one scene and overlap. Seven of the ten decelerations co-occurred with left turns, a label pair absent from training. Fused classified 7, 6 and 7 of those seven as acceleration across seeds. The other three decelerations were also missed each time. Testing unfamiliar intersections requires independent recordings at additional locations.
 
 ## Reproduction
 
-Run the [README commands](../README.md). Rerunning the state control after sharing the encoder reproduced all earlier tensors and predictions. The six visual checkpoints reloaded with identical logits. A second run reproduced weights, losses, predictions and metrics. Independent scikit-learn calculations matched per-class precision and recall, confusion matrices, accuracy and both F1 definitions. Per-seed details are in `results/visual/metrics.json` and the accompanying JSONLs.
+Run the [reproduction commands](../docs/REPRODUCTION.md). Rerunning the state control after sharing the encoder reproduced all earlier tensors and predictions. The six visual checkpoints reloaded with identical logits. A second run reproduced weights, losses, predictions and metrics. Independent scikit-learn calculations matched per-class precision and recall, confusion matrices, accuracy and both F1 definitions. Per-seed details are in `results/visual/metrics.json` and the accompanying JSONLs.
 
 Timings cover the training loop on one Apple M5 CPU thread with cached inputs, excluding initialization, evaluation and checkpoint writes. Peak resident memory of the whole visual experiment process was 500,531,200 bytes including data loading. GPU memory was inapplicable.

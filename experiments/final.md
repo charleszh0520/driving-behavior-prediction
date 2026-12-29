@@ -1,6 +1,6 @@
 # Frozen evaluation on two nuScenes mini logs
 
-[Protocol and model list](day3_protocol.md) fixed in 4cbb233 before labeling or scoring. This is a project holdout drawn from mini_val. The 27 checkpoint hashes matched independent local replays. The separate [evaluation path](../src/driving/holdout.py) reproduced all 3,906 original dev decisions, then evaluated the frozen panel once. No model was selected or updated.
+[Protocol and model list](day3_protocol.md) fixed in ab545a2 before labeling or scoring. This is a project holdout drawn from mini_val. The 27 checkpoint hashes matched independent local replays. The separate [evaluation path](../src/driving/holdout.py) reproduced all 3,906 original dev decisions, then evaluated the frozen panel once. No model was selected or updated.
 
 ## What could be measured
 
@@ -49,3 +49,5 @@ Hard trailed random longitudinally and narrowly exceeded it laterally at both bu
 ## Audit trail
 
 Frozen ViT-B/32 on four CPU threads, then one CPU thread for the classifier panel. Preparation including inventory checks took 3.325 s. In-memory panel prediction took 0.0157 s. Process peak RSS was 2,371,944,448 bytes. The [independent check](../scripts/verify_final.py) recomputed per-class support, precision, recall, F1, confusion matrices and aggregate scores from saved decisions for all 31 sets, pooled and by scene. Detailed results remain in the ignored results/final directory. Proxy labels and open-loop observations cannot establish driving safety. Future model changes need new independent test data.
+
+The original development revision `0acf4f2` in the frozen protocol corresponds to `b2dbfa8` in this repository. Public commit IDs reflect the author email used for publication.

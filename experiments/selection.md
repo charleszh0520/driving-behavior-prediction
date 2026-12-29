@@ -52,4 +52,4 @@ Mean milliseconds per seed on one Apple M5 CPU thread. Selection includes valida
 | 96 balanced | 0 | 0.121 | 115.07 |
 | 96 hard | 6.63 | 1.478 | 114.01 |
 
-Peak resident memory for the complete selection process including data loading was 500,940,800 bytes. No GPU was used. These short timings are descriptive. Repeating the study reproduced selected IDs, scores, model tensors, losses and predictions. Independent checks reconstructed each selection, validated the training-only scaler and recomputed both heads' metrics with scikit-learn. See the [README](../README.md) for the local per-window and per-class outputs.
+Peak resident memory for the complete selection process including data loading was 500,940,800 bytes. No GPU was used. These short timings are descriptive. Repeating the study reproduced selected IDs, scores, model tensors, losses and predictions. Independent checks reconstructed each selection, validated the training-only scaler and recomputed both heads' metrics with scikit-learn. See the [README](../docs/REPRODUCTION.md) for the local per-window and per-class outputs.

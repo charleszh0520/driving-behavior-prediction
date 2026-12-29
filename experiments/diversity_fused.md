@@ -2,7 +2,7 @@
 
 **Diverse Hard beat Random under the prespecified stability rule for both prediction heads at both budgets.** The improvement also held for the [motion-only model](diversity.md). It did not establish that adding images improves prediction or that the diversity constraints consistently beat a simpler two-candidate tournament.
 
-[Protocol fixed before fitting, 51e1b8b](diversity_fused_protocol.md) · [Fixed-subset control, 412b064](diversity_transfer_protocol.md) · [Reproduce](../README.md#run-the-same-selection-experiment-with-av2-camera-features)
+[Protocol fixed before fitting, cbebc28](diversity_fused_protocol.md) · [Fixed-subset control, 687da26](diversity_transfer_protocol.md) · [Reproduce](../docs/REPRODUCTION.md#run-the-same-selection-experiment-with-av2-camera-features)
 
 ![Paired macro-F1 changes from replacing Random with Diverse Hard on the same AV2 folds, for CLIP plus motion and motion alone](../docs/diversity_fused.png)
 

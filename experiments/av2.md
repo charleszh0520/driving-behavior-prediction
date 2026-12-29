@@ -1,6 +1,6 @@
 # Does greater source coverage improve the value of vision?
 
-[Design fixed in 368d8a9](av2_protocol.md) · [Source notes](../docs/SOURCES.md) · [Reproduction](../README.md)
+[Design fixed in 6080844](av2_protocol.md) · [Source notes](../docs/SOURCES.md) · [Reproduction](../docs/REPRODUCTION.md)
 
 ## What changed
 
@@ -28,7 +28,7 @@ For each head the primary quantities are high-coverage visual lift and the diffe
 
 ## Results
 
-Adding images at higher log coverage showed no reliable improvement on either head. The state-only mean increased at higher coverage while the fused mean changed little. Individual coverage effects have intervals spanning zero. The [paired differences plot](../results/av2/visual_lift.png) shows effects on the original F1 scale.
+Adding images at higher log coverage showed no reliable improvement on either head. The state-only mean increased at higher coverage while the fused mean changed little. Individual coverage effects have intervals spanning zero. The [plotting script](../scripts/plot_av2.py) displays effects on the original F1 scale.
 
 | Coverage | Model | Longitudinal macro-F1 | Lateral macro-F1 | Accuracy, long. / lat. |
 | --- | --- | ---: | ---: | ---: |
@@ -77,6 +77,6 @@ High-coverage fusion traded away deceleration and left recall while scoring high
 
 ## Reproduction and checks
 
-Run the [AV2 commands](../README.md). Downloaded 448 front JPEGs totaling 129,912,159 bytes. Each image matched size and single-part object ETag. The [input manifest](../configs/av2.sha256) pins the selected keys, window data and split. The Feather conversion ran with PyArrow 21.0.0 outside the original locked Python 3.12 environment. Training and scoring used the existing lock. Initial checks and feature preparation took 12.63 s on four CPU threads. Fitting, prediction and the primary bootstrap took 27.11 s with PyTorch set to one CPU thread. Process peak RSS was 1,712,963,584 bytes.
+Run the [AV2 commands](../docs/REPRODUCTION.md). Downloaded 448 front JPEGs totaling 129,912,159 bytes. Each image matched size and single-part object ETag. The [input manifest](../configs/av2.sha256) pins the selected keys, window data and split. The Feather conversion ran with PyArrow 21.0.0 outside the original locked Python 3.12 environment. Training and scoring used the existing lock. Initial checks and feature preparation took 12.63 s on four CPU threads. Fitting, prediction and the primary bootstrap took 27.11 s with PyTorch set to one CPU thread. Process peak RSS was 1,712,963,584 bytes.
 
 The [independent score audit](../scripts/audit_av2.py) checked 432 head-level confusion matrices and macro-F1 values against scikit-learn. All matched, as did the city-by-label histograms and source separation. The complete training replay exactly reproduced assignments, predictions, metrics and intervals. The original results and the replay are kept locally under results/av2 and results/av2-replay. This pilot used no paid compute.
