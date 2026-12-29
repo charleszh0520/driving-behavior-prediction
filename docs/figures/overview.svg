@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="362" viewBox="0 0 880 362" role="img">
+<title>Speed macro-F1 changes at 96 windows. Sampling +4.65, additional constraints +1.29, visual branch −3.79.</title>
+<style>text{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}@media(prefers-reduced-motion:no-preference){.step{animation:enter .75s ease-out both}.signal{animation:pulse 2s ease infinite;transform-box:fill-box;transform-origin:center}}@keyframes enter{0%{opacity:.24;transform:translateX(-5px)}100%{opacity:1;transform:translateX(0)}}@keyframes pulse{0%{opacity:.9;transform:scale(.7)}90%,100%{opacity:0;transform:scale(1.7)}}</style>
+<rect x="0" y="0" width="880" height="362" rx="12" fill="#101e33" />
+<text x="32" y="30" font-size="12" font-weight="700" fill="#adbed7" text-anchor="start" letter-spacing="1.6">ARGOVERSE 2    /    96 TRAINING WINDOWS</text>
+<text x="32" y="63" font-size="26" font-weight="700" fill="#ffffff" text-anchor="start" >What changed speed prediction?</text>
+<text x="848" y="62" font-size="14" font-weight="500" fill="#adbed7" text-anchor="end" >Speed macro-F1  ·  points</text>
+<path d="M31 82 L849 82" stroke="#33465e" stroke-width="1" />
+<path d="M350 122 L350 298" stroke="#2a3d55" stroke-width="1" />
+<text x="350" y="111" font-size="14" font-weight="600" fill="#adbed7" text-anchor="middle" >-4</text>
+<path d="M434 122 L434 298" stroke="#2a3d55" stroke-width="1" />
+<text x="434" y="111" font-size="14" font-weight="600" fill="#adbed7" text-anchor="middle" >-2</text>
+<path d="M518 122 L518 298" stroke="#97adc9" stroke-width="1" />
+<text x="518" y="111" font-size="14" font-weight="600" fill="#adbed7" text-anchor="middle" >0</text>
+<path d="M602 122 L602 298" stroke="#2a3d55" stroke-width="1" />
+<text x="602" y="111" font-size="14" font-weight="600" fill="#adbed7" text-anchor="middle" >+2</text>
+<path d="M686 122 L686 298" stroke="#2a3d55" stroke-width="1" />
+<text x="686" y="111" font-size="14" font-weight="600" fill="#adbed7" text-anchor="middle" >+4</text>
+<text x="32" y="147" font-size="18" font-weight="650" fill="#ffffff" text-anchor="start" >Change the sampler</text>
+<text x="32" y="167" font-size="14" font-weight="500" fill="#adbed7" text-anchor="start" >Random to Diverse Hard</text>
+<g class="step" style="animation-delay:0s">
+<rect x="518" y="141" width="195.29999999999995" height="15" rx="3" fill="#63ecce" />
+<text x="848" y="156" font-size="25" font-weight="700" fill="#63ecce" text-anchor="end" >+4.65</text>
+</g>
+<text x="32" y="209" font-size="18" font-weight="650" fill="#ffffff" text-anchor="start" >Add constraints</text>
+<text x="32" y="229" font-size="14" font-weight="500" fill="#adbed7" text-anchor="start" >Tournament to Diverse Hard</text>
+<g class="step" style="animation-delay:0.65s">
+<rect x="518" y="203" width="54.17999999999995" height="15" rx="3" fill="#63ecce" />
+<text x="848" y="218" font-size="25" font-weight="700" fill="#63ecce" text-anchor="end" >+1.29</text>
+</g>
+<text x="32" y="271" font-size="18" font-weight="650" fill="#ffffff" text-anchor="start" >Add the visual branch</text>
+<text x="32" y="291" font-size="14" font-weight="500" fill="#adbed7" text-anchor="start" >Same motion-selected windows</text>
+<g class="step" style="animation-delay:1.3s">
+<rect x="358.82" y="265" width="159.18" height="15" rx="3" fill="#ffae86" />
+<text x="848" y="280" font-size="25" font-weight="700" fill="#ffae86" text-anchor="end" >-3.79</text>
+</g>
+<path d="M32 313 L848 313" stroke="#33465e" stroke-width="1" />
+<text x="32" y="340" font-size="15" font-weight="500" fill="#adbed7" text-anchor="start" >4 grouped folds    /    12 selection seeds × 3 fitting seeds    /    390 updates per fit</text>
+</svg>

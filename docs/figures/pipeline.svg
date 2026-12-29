@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="187" viewBox="0 0 880 187" role="img">
+<title>Inputs, separate encoders, concatenation and two three-class prediction heads.</title>
+<style>text{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}@media(prefers-reduced-motion:no-preference){.step{animation:enter .75s ease-out both}.signal{animation:pulse 2s ease infinite;transform-box:fill-box;transform-origin:center}}@keyframes enter{0%{opacity:.24;transform:translateX(-5px)}100%{opacity:1;transform:translateX(0)}}@keyframes pulse{0%{opacity:.9;transform:scale(.7)}90%,100%{opacity:0;transform:scale(1.7)}}</style>
+<rect x="0" y="0" width="880" height="187" rx="12" fill="#f6f8fc" />
+<text x="22" y="31" font-size="12" font-weight="700" fill="#50637d" text-anchor="start" letter-spacing="1.6">01   HISTORY</text>
+<rect x="18" y="46" width="190" height="84" rx="9" fill="#e6eefb" />
+<text x="113" y="78" font-size="17" font-weight="700" fill="#142941" text-anchor="middle" >5 front views</text>
+<text x="113" y="106" font-size="15" font-weight="500" fill="#50637d" text-anchor="middle" >4 motion intervals</text>
+<path d="M211 88 L226 88" stroke="#647b9b" stroke-width="2" />
+<path d="M225 83l8 5-8 5z" fill="#647b9b"/>
+<text x="239" y="31" font-size="12" font-weight="700" fill="#50637d" text-anchor="start" letter-spacing="1.6">02   ENCODERS</text>
+<rect x="235" y="46" width="190" height="84" rx="9" fill="#e6eefb" />
+<text x="330" y="78" font-size="17" font-weight="700" fill="#142941" text-anchor="middle" >CLIP + mean</text>
+<text x="330" y="106" font-size="15" font-weight="500" fill="#50637d" text-anchor="middle" >Motion MLP</text>
+<path d="M428 88 L443 88" stroke="#647b9b" stroke-width="2" />
+<path d="M442 83l8 5-8 5z" fill="#647b9b"/>
+<text x="456" y="31" font-size="12" font-weight="700" fill="#50637d" text-anchor="start" letter-spacing="1.6">03   FUSION</text>
+<rect x="452" y="46" width="190" height="84" rx="9" fill="#e6eefb" />
+<text x="547" y="78" font-size="17" font-weight="700" fill="#142941" text-anchor="middle" >16 + 16 features</text>
+<text x="547" y="106" font-size="15" font-weight="500" fill="#50637d" text-anchor="middle" >Concatenate</text>
+<path d="M645 88 L660 88" stroke="#647b9b" stroke-width="2" />
+<path d="M659 83l8 5-8 5z" fill="#647b9b"/>
+<text x="673" y="31" font-size="12" font-weight="700" fill="#50637d" text-anchor="start" letter-spacing="1.6">04   PREDICTION</text>
+<rect x="669" y="46" width="190" height="84" rx="9" fill="#d9f4ec" />
+<text x="764" y="78" font-size="17" font-weight="700" fill="#007669" text-anchor="middle" >Speed and turn</text>
+<text x="764" y="106" font-size="15" font-weight="500" fill="#007669" text-anchor="middle" >3 logits per head</text>
+<text x="22" y="165" font-size="16" font-weight="500" fill="#50637d" text-anchor="start" >Labeling only  /  Future poses define both targets. The classifier sees history through the current frame.</text>
+</svg>

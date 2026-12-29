@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What changes the forecast?</title>
+<style>
+*{box-sizing:border-box}
+body{font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#162c46;background:#f4f7fb;margin:0;font-variant-numeric:tabular-nums}
+main{max-width:960px;margin:0 auto;padding:44px 24px}
+h1,h2{line-height:1.16;letter-spacing:-.03em;margin:12px 0}
+h1{font-size:clamp(28px,5vw,42px)}
+p{margin:10px 0 20px;color:#425776}
+small,legend{font-weight:700;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:#385b84}
+nav{display:flex;gap:26px;flex-wrap:wrap;margin:26px 0}
+fieldset{display:flex;gap:6px;border:0;padding:0;margin:0;flex-wrap:wrap}
+legend{margin-bottom:8px}
+label{position:relative;cursor:pointer;display:block}
+input{opacity:0;position:absolute}
+span{display:block;padding:7px 16px;background:#fff;border:1px solid #ccd8e9;border-radius:7px;font-weight:600}
+input:checked+span{background:#163756;color:#fff;border-color:#163756}
+input:focus-visible+span{outline:3px solid #1f7adc;outline-offset:3px}
+section{display:none;border:1px solid #d9e3ed;border-radius:14px;background:#fff;padding:24px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:15px}
+th,td{text-align:right;padding:12px 10px;border-bottom:1px solid #e1e7ef}
+th{color:#3e5776;background:#f4f7fb}
+th:first-child,td:first-child{text-align:left}
+td:nth-last-child(2){font-weight:700;color:#007268}
+b{color:#0c6156}
+footer{margin:20px 0;color:#526680;font-size:14px}
+a{color:#185798}
+@media(max-width:600px){main{padding:22px 13px}section{padding:16px}td,th{padding:10px 7px}nav{gap:16px}}
+@media print{section{display:block;margin:1em 0;break-inside:avoid}nav{display:none}}
+main:has(#g0v0:checked):has(#g1v0:checked) #panel00{display:block}
+main:has(#g0v0:checked):has(#g1v1:checked) #panel01{display:block}
+main:has(#g0v1:checked):has(#g1v0:checked) #panel10{display:block}
+main:has(#g0v1:checked):has(#g1v1:checked) #panel11{display:block}
+</style>
+</head>
+<body>
+<main>
+<small>Experiment explorer &nbsp; / &nbsp; December 2026</small>
+<h1>What changes the forecast?</h1>
+<p>Select a budget and prediction task. Each comparison uses the same four geographic folds from the Argoverse 2 training pool.</p>
+<nav aria-label="Choose the comparison">
+<fieldset><legend>Windows per fit</legend>
+<label><input type="radio" id="g0v0" name="g0" checked><span>96 windows</span></label>
+<label><input type="radio" id="g0v1" name="g0"><span>48 windows</span></label>
+</fieldset>
+<fieldset><legend>Prediction task</legend>
+<label><input type="radio" id="g1v0" name="g1" checked><span>Speed</span></label>
+<label><input type="radio" id="g1v1" name="g1"><span>Turn</span></label>
+</fieldset>
+</nav>
+<section id="panel00">
+<small>96 windows &middot; Speed</small><h2>+4.65 points for speed prediction</h2>
+<p>With 96 training windows, Diverse Hard beat random sampling on <b>11/12</b> selection seeds and Tournament on <b>8/12</b>. Each win averages three fitting seeds. Deceleration recall moved from 34.38% to 48.81% relative to random sampling.</p>
+<div class="scroll"><table><thead><tr><th scope="col">Controlled change</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">Δ points</th><th scope="col">Wins</th></tr></thead><tbody>
+<tr><td>Random → Diverse Hard</td><td>0.5138</td><td>0.5603</td><td>+4.65</td><td>11/12</td></tr>
+<tr><td>Tournament → Diverse Hard</td><td>0.5474</td><td>0.5603</td><td>+1.29</td><td>8/12</td></tr>
+<tr><td>Motion → fusion on fixed rows</td><td>0.5942</td><td>0.5563</td><td>-3.79</td><td>0/12</td></tr>
+<tr><td>Motion pilot → fused pilot</td><td>0.5563</td><td>0.5603</td><td>+0.41</td><td>8/12</td></tr>
+</tbody></table></div>
+<p>The first two rows keep the fused predictor fixed. Row three uses identical motion-selected examples. Row four changes which pilot ranks the examples. All differences use unrounded scores.</p>
+</section>
+<section id="panel01">
+<small>96 windows &middot; Turn</small><h2>+2.99 points for turn prediction</h2>
+<p>With 96 training windows, Diverse Hard beat random sampling on <b>11/12</b> selection seeds and Tournament on <b>8/12</b>. Each win averages three fitting seeds.</p>
+<div class="scroll"><table><thead><tr><th scope="col">Controlled change</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">Δ points</th><th scope="col">Wins</th></tr></thead><tbody>
+<tr><td>Random → Diverse Hard</td><td>0.7044</td><td>0.7343</td><td>+2.99</td><td>11/12</td></tr>
+<tr><td>Tournament → Diverse Hard</td><td>0.7215</td><td>0.7343</td><td>+1.29</td><td>8/12</td></tr>
+<tr><td>Motion → fusion on fixed rows</td><td>0.7360</td><td>0.7354</td><td>-0.06</td><td>7/12</td></tr>
+<tr><td>Motion pilot → fused pilot</td><td>0.7354</td><td>0.7343</td><td>-0.10</td><td>6/12</td></tr>
+</tbody></table></div>
+<p>The first two rows keep the fused predictor fixed. Row three uses identical motion-selected examples. Row four changes which pilot ranks the examples. All differences use unrounded scores.</p>
+</section>
+<section id="panel10">
+<small>48 windows &middot; Speed</small><h2>+2.96 points for speed prediction</h2>
+<p>With 48 training windows, Diverse Hard beat random sampling on <b>10/12</b> selection seeds and Tournament on <b>3/12</b>. Each win averages three fitting seeds. Deceleration recall moved from 31.35% to 43.34% relative to random sampling.</p>
+<div class="scroll"><table><thead><tr><th scope="col">Controlled change</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">Δ points</th><th scope="col">Wins</th></tr></thead><tbody>
+<tr><td>Random → Diverse Hard</td><td>0.4683</td><td>0.4978</td><td>+2.96</td><td>10/12</td></tr>
+<tr><td>Tournament → Diverse Hard</td><td>0.5050</td><td>0.4978</td><td>-0.71</td><td>3/12</td></tr>
+<tr><td>Motion → fusion on fixed rows</td><td>0.5533</td><td>0.4982</td><td>-5.52</td><td>0/12</td></tr>
+<tr><td>Motion pilot → fused pilot</td><td>0.4982</td><td>0.4978</td><td>-0.03</td><td>6/12</td></tr>
+</tbody></table></div>
+<p>The first two rows keep the fused predictor fixed. Row three uses identical motion-selected examples. Row four changes which pilot ranks the examples. All differences use unrounded scores.</p>
+</section>
+<section id="panel11">
+<small>48 windows &middot; Turn</small><h2>+6.14 points for turn prediction</h2>
+<p>With 48 training windows, Diverse Hard beat random sampling on <b>11/12</b> selection seeds and Tournament on <b>8/12</b>. Each win averages three fitting seeds.</p>
+<div class="scroll"><table><thead><tr><th scope="col">Controlled change</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">Δ points</th><th scope="col">Wins</th></tr></thead><tbody>
+<tr><td>Random → Diverse Hard</td><td>0.6088</td><td>0.6703</td><td>+6.14</td><td>11/12</td></tr>
+<tr><td>Tournament → Diverse Hard</td><td>0.6637</td><td>0.6703</td><td>+0.66</td><td>8/12</td></tr>
+<tr><td>Motion → fusion on fixed rows</td><td>0.6632</td><td>0.6615</td><td>-0.17</td><td>5/12</td></tr>
+<tr><td>Motion pilot → fused pilot</td><td>0.6615</td><td>0.6703</td><td>+0.87</td><td>6/12</td></tr>
+</tbody></table></div>
+<p>The first two rows keep the fused predictor fixed. Row three uses identical motion-selected examples. Row four changes which pilot ranks the examples. All differences use unrounded scores.</p>
+</section>
+<footer>Calculated from pooled_counts.csv. Each score is a mean over 36 seed pairs. &nbsp; <a href="https://github.com/charleszh0520/driving-behavior-prediction">View the repository</a></footer>
+</main>
+</body>
+</html>
