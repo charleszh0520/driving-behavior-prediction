@@ -17,3 +17,11 @@ def test_fusion_preserves_rows(batch):
     assert torch.equal(joined[:, :16], result["Motion encoder"])
     assert torch.equal(joined[:, 16:], result["Visual projection + ReLU"])
     assert result["Speed logits"].shape == result["Turn logits"].shape == (batch, 3)
+
+
+def test_synthetic_trace_without_checkpoint():
+    from scripts.trace_fusion import synthetic_trace
+
+    output = synthetic_trace(3)
+    assert output["Concatenate features"].shape == (3, 32)
+    assert output["Turn logits"].shape == output["Speed logits"].shape == (3, 3)
